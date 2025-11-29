@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Drug Checker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url("/static/medicine-background.jpg");
+            background-size: cover;
+            background-position: right;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #333;
+            padding: 2rem;
+            max-width: 800px;
+            margin: auto;
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(3px);
+        }
+        h1 {
+            text-align: center;
+            color: #4CAF50;
+        }
+        form {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        input[type="text"] {
+            padding: 0.5rem;
+            width: 60%;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 1rem;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            background: #fff;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        p {
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        #suggestions {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            width: 60%;
+            margin: auto;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            position: absolute;
+            z-index: 1000;
+        }
+        #suggestions li {
+            padding: 0.5rem;
+            cursor: pointer;
+        }
+        #suggestions li:hover {
+            background-color: #f0f0f0;
+        }
+        .result-box {
+            background-color: #fff;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-top: 2rem;
+        }
+        .result-image {
+            width: 100px;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Drug Checker</h1>
+    <form method="POST" autocomplete="off">
+        <input type="text" id="medicine_name" name="medicine_name" placeholder="Enter medicine name">
+        <button type="submit">Search</button>
+    </form>
+    <ul id="suggestions"></ul>
+
+    {% if result %}
+        {% if result.error %}
+            <p>{{ result.error }}</p>
+        {% else %}
+            <div class="result-box">
+                <img src="{{ url_for('static', filename='images.jpeg') }}" alt="Medicine Image" class="result-image">
+                <ul>
+                    {% for key, value in result.items() %}
+                        <li><strong>{{ key }}:</strong> {{ value }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <script>
+        const input = document.getElementById('medicine_name');
+        const suggestions = document.getElementById('suggestions');
+
+        input.addEventListener('input', function () {
+            const query = input.value;
+            if (!query) {
+                suggestions.innerHTML = '';
+                return;
+            }
+            fetch(`/suggest_drug?q=${query}`)
+                .then(res => res.json())
+                .then(data => {
+                    suggestions.innerHTML = '';
+                    data.forEach(item => {
+                        const li = document.createElement('li');
+                        li.textContent = item;
+                        li.onclick = () => {
+                            input.value = item;
+                            suggestions.innerHTML = '';
+                        };
+                        suggestions.appendChild(li);
+                    });
+                });
+        });
+
+        // Hide suggestions when clicking outside.
+        document.addEventListener('click', (e) => {
+            if (e.target !== input) {
+                suggestions.innerHTML = '';
+            }
+        });
+    </script>
+</body>
+</html>

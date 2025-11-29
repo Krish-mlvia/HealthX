@@ -1,0 +1,13 @@
+Flask
+Flask-SQLAlchemy
+Flask-Babel
+python-dotenv
+google-cloud-dialogflow
+googlemaps
+requests
+openai
+joblib
+numpy
+pandas
+PyPDF2
+scikit-learn
